@@ -5,6 +5,7 @@ export class GameUI {
     this.statusEl = document.getElementById("statusText");
     this.restartBtn = document.getElementById("restartBtn");
     this.overlay = document.getElementById("gameOverlay");
+    this.overlayTitleEl = this.overlay ? this.overlay.querySelector("h2") : null;
     this.overlayRestartBtn = document.getElementById("overlayRestartBtn");
     this.finalScoreText = document.getElementById("finalScoreText");
     this.difficultyBtns = Array.from(
@@ -700,7 +701,11 @@ export class GameUI {
     this.statusEl.textContent = text;
   }
 
-  showOverlay(mainSnake) {
+  showOverlay(mainSnake, titleText) {
+    if (this.overlayTitleEl) {
+      this.overlayTitleEl.textContent = titleText || "游戏结束";
+    }
+
     if (mainSnake && this.finalScoreText) {
       const displaySpeed =
         typeof mainSnake.displaySpeed === "number"

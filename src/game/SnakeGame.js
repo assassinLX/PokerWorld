@@ -1262,6 +1262,11 @@ export class SnakeGame {
 
     const expiredIds = [];
     for (const apple of this.foods) {
+      if (!apple) continue;
+      if (typeof apple.remainingTimeMs !== "number" || !Number.isFinite(apple.remainingTimeMs)) {
+        apple.remainingTimeMs = this.appleLifetimeMs;
+      }
+
       apple.remainingTimeMs -= delta;
       if (apple.remainingTimeMs <= 0) {
         expiredIds.push(apple.id);
@@ -1424,7 +1429,11 @@ export class SnakeGame {
 
   _loop(timestamp) {
     if (!this.lastTickTime) this.lastTickTime = timestamp;
-    const delta = timestamp - this.lastTickTime;
+
+    // 避免长时间卡顿/切后台导致 delta 过大，从而让倒计时/移动在一帧内“跳完”
+    let delta = timestamp - this.lastTickTime;
+    if (delta > 100) delta = 100;
+
     this.lastTickTime = timestamp;
 
     if (this.running && !this.gameOver) {
@@ -2542,6 +2551,6 @@ export class SnakeGame {
     this.running = false;
     this.audio.playGameOver();
     this.ui.setStatus("游戏结束");
-    this.ui.showOverlay(this.mainSnake);
+    this.ui.showOverlay(this.mainSnake, completed ? "你赢了！" : "AI玩家获胜");
   }
 }
