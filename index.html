@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>扑克世界</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-gradient-to-br from-sky-900 via-slate-900 to-emerald-900 text-slate-100 flex items-center justify-center">
+    <div class="max-w-6xl w-full px-4 py-8">
+      <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight flex items-center gap-2">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-emerald-400/90 text-slate-900 shadow-lg shadow-emerald-400/40 text-xl">🐍</span>
+            <span>扑克世界</span>
+          </h1>
+          <p class="mt-1 text-sm text-slate-300">
+            扑克结合贪吃蛇的玩法
+          </p>
+        </div>
+        <div class="flex flex-col gap-2 items-end">
+          <div class="inline-flex items-center gap-2 rounded-2xl bg-slate-900/70 border border-emerald-500/40 px-3 py-2 text-xs text-slate-200 shadow-md shadow-emerald-500/20">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-xl bg-emerald-500/90 text-slate-900 text-base">⚙️</span>
+            <div>
+              <p class="font-semibold leading-tight">自动寻路蛇</p>
+              <p class="text-[11px] text-slate-400 leading-tight">蛇会自动寻找最近食物并持续移动</p>
+            </div>
+          </div>
+          <!-- 顶部主玩家状态条：血量与速度 -->
+          <div class="inline-flex items-center gap-3 rounded-2xl bg-slate-900/80 border border-sky-500/50 px-3 py-2 text-[11px] text-slate-200 shadow-md shadow-sky-500/30">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/90 text-slate-900 text-[11px] font-bold">主</span>
+              <span class="font-semibold">主玩家状态</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1">
+                <span class="inline-block h-2 w-2 rounded-full bg-rose-400"></span>
+                <span class="text-slate-400">血量：</span>
+                <span id="mainHpValue" class="font-semibold text-emerald-300">50 / 50</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="inline-block h-2 w-2 rounded-full bg-sky-400"></span>
+                <span class="text-slate-400">总速度：</span>
+                <span id="mainSpeedValue" class="font-semibold text-sky-300">5.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- 上方：左侧 游戏控制面板 + 全局出牌历史（同框） / 右侧 玩法说明 -->
+      <div class="grid gap-4 lg:grid-cols-2 mb-6">
+        <!-- 左侧：游戏控制面板 + 全局出牌历史（同一大卡片内） -->
+        <section class="bg-slate-900/70 border border-emerald-500/40 rounded-3xl p-4 backdrop-blur flex flex-col gap-3">
+          <!-- 游戏控制面板 -->
+          <div>
+            <h2 class="text-sm font-semibold text-emerald-300 mb-3 flex items-center gap-2">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-xl bg-emerald-500/90 text-slate-900 text-base">⚡</span>
+              游戏控制面板
+            </h2>
+
+            <div class="mb-4 flex items-baseline justify-between">
+              <div>
+                <p class="text-xs text-slate-400">主玩家当前状态</p>
+                <p class="mt-1 text-[11px] text-slate-300">
+                  血量与速度将随抽牌与牌型组合动态变化。
+                </p>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <p class="text-xs text-slate-400 mb-1">难度选择（基础移动节奏）</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  class="difficulty-btn px-2 py-1.5 text-xs rounded-full border border-slate-600 bg-white/60 text-slate-700 font-medium hover:border-emerald-400 transition"
+                  data-difficulty="easy"
+                >
+                  休闲
+                </button>
+                <button
+                  class="difficulty-btn px-2 py-1.5 text-xs rounded-full border border-emerald-500 bg-emerald-500 text-white font-semibold shadow shadow-emerald-500/40"
+                  data-difficulty="normal"
+                >
+                  标准
+                </button>
+                <button
+                  class="difficulty-btn px-2 py-1.5 text-xs rounded-full border border-slate-600 bg-white/60 text-slate-700 font-medium hover:border-red-400 transition"
+                  data-difficulty="hard"
+                >
+                  疯狂
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2 mt-2">
+              <button
+                id="restartBtn"
+                class="flex-1 px-3 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold shadow-lg shadow-emerald-500/40 transition text-sm"
+              >
+                重新开始
+              </button>
+              <button
+                id="bgmToggleBtn"
+                class="px-3 py-2 rounded-full border border-sky-500/60 bg-slate-800/80 hover:bg-slate-700 text-[11px] text-slate-100 flex items-center justify-center gap-1 transition"
+              >
+                <span>开启背景音乐</span>
+              </button>
+            </div>
+
+            <div class="mt-4 grid grid-cols-2 gap-3 text-[11px] text-slate-300">
+              <div class="flex items-start gap-2">
+                <span class="mt-[2px] inline-flex h-4 w-4 items-center justify-center rounded bg-emerald-500/90 text-slate-900 text-[10px]">AI</span>
+                <div>
+                  <p class="font-semibold">自动寻路</p>
+                  <p class="text-slate-400">内置简易路径搜索算法，优先选择最安全且靠近食物的路线。</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="mt-[2px] inline-flex h-4 w-4 items-center justify-center rounded bg-sky-500/90 text-slate-900 text-[10px]">🎧</span>
+                <div>
+                  <p class="font-semibold">音效加持</p>
+                  <p class="text-slate-400">包含背景音乐、吃到食物与游戏结束音效，提升沉浸感。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分割线 -->
+          <div class="border-t border-slate-700/70"></div>
+
+          <!-- 统一的出牌记录面板（支持历史记录与队列切换） -->
+          <div class="text-xs text-slate-300 leading-relaxed space-y-2">
+            <h2 class="text-sm font-semibold text-amber-300 flex items-center gap-2">
+              <span class="inline-flex h-5 w-5 items-center justify-center rounded-lg bg-amber-400 text-slate-900 text-[11px]">📒</span>
+              出牌记录与队列
+            </h2>
+            <p class="text-[11px] text-slate-400">
+              统一展示所有玩家的出牌记录与实时队列，支持在"历史记录"和"出牌队列"视图间切换。
+            </p>
+            <div class="mt-1">
+              <div class="rounded-2xl bg-slate-950/70 border border-emerald-500/40 px-2 py-2">
+                <div
+                  id="unifiedPlayHistory"
+                  class="min-h-[40px] max-h-80 overflow-y-auto space-y-1 text-[11px] text-slate-300"
+                >
+                  <p class="text-[11px] text-slate-500">暂无出牌记录</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：玩法说明 -->
+        <section class="bg-slate-900/70 border border-sky-500/40 rounded-3xl p-4 text-xs text-slate-300 leading-relaxed space-y-1 backdrop-blur">
+          <h2 class="text-sm font-semibold text-sky-300 mb-1 flex items-center gap-2">
+            <span class="inline-flex h-5 w-5 items-center justify-center rounded-lg bg-sky-500/90 text-slate-900 text-[11px]">ℹ️</span>
+            玩法说明
+          </h2>
+          <ul class="list-disc list-inside space-y-1.5">
+            <li>蛇蛇每吃一个苹果立刻从自家牌库抽一张牌，AI蛇共享一副扑克牌，玩家独享一副扑克牌，牌库空了则不再抽取。</li>
+            <li>红心牌，提高血量上限，数值为当前牌的点数。并且有恢复血量的效果，恢复的数值为当前点数的一半。</li>
+            <li>蛇的默认速度为8，每增加一张手牌，蛇的移动速度减1（不包括梅花牌）。</li>
+            <li>梅花牌，可根据牌型，获得加速，牌型为对子、顺子、飞机（三张牌点数相同）、炸弹（四张牌点数相同），不同牌型对应加速buff的数值不同。</li>
+            <li>玩家当受伤的数值大于血量，则触发舍牌策略，通过舍弃牌来抵消伤害，舍弃的牌的点数会换算到施法者的进度条中，当进度条满，则触发一次抽牌。</li>
+            <li>当触发舍牌策略时，舍弃的牌中黑桃、方片则有较高的倍率来抵消伤害。</li>
+            <li>玩家打出单张牌时，向场内投入一个苹果，吃到的玩家有50%的概率受伤或抽牌。</li>
+            <li>玩家打出对子，创造一个光圈，当其他玩家进入时造成一次性伤害。</li>
+            <li>玩家打出顺子，其他玩家被罚跑圈，顺子的张数决定跑的圈数，每跑一圈则掉一次血，结算完伤害后，施法者可从其他玩家处抽牌。（暂不支持滚筒牌334455）</li>
+            <li>玩家打出飞机牌型时（三张牌点数相同），根据受击玩家的手牌数量来决定造成的总伤害，受击玩家手牌越多伤害越多。</li>
+            <li>玩家打出炸弹牌型时（四张牌点数相同），则同时触发顺子牌型与飞机牌型的效果。</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- 中部：游戏界面 + 多玩家界面（左右） + 玩家操作区（下方） -->
+      <div class="flex flex-col gap-6">
+        <!-- 游戏主区域 + 多玩家界面（左右布局） -->
+        <div class="grid gap-4 lg:grid-cols-3">
+          <!-- 游戏主区域 -->
+          <section class="lg:col-span-2 flex-1 bg-slate-900/70 border border-sky-500/40 shadow-2xl shadow-sky-500/20 rounded-3xl p-4 lg:p-6 relative backdrop-blur">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex h-7 w-7 items-center justify-center rounded-2xl bg-sky-500/90 text-slate-900 text-lg shadow-sky-500/40 shadow">🎮</span>
+                <div>
+                  <p class="text-sm font-semibold">游戏界面</p>
+                  <p class="text-xs text-slate-400">蛇会自动移动并寻找最近的食物</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-300">
+                <div class="flex items-center gap-1">
+                  <span class="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span id="statusText">准备开始</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative rounded-2xl border border-sky-500/40 overflow-hidden bg-slate-950/80">
+              <canvas id="gameCanvas" class="block w-full h-full"></canvas>
+
+              <!-- 游戏结束覆盖层 -->
+              <div
+                id="gameOverlay"
+                class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"
+              >
+                <h2 class="text-3xl font-black mb-2 text-emerald-300 drop-shadow">游戏结束</h2>
+                <p id="finalScoreText" class="text-sm text-slate-100 mb-4">主玩家血量：0 / 0 · 总速度：0</p>
+                <button
+                  id="overlayRestartBtn"
+                  class="px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-semibold shadow-lg shadow-emerald-500/40 transition"
+                >
+                  再来一局
+                </button>
+              </div>
+            </div>
+
+            <p class="mt-3 text-xs text-slate-400">
+              提示：蛇会自动寻找最近的食物，吃到食物会抽取扑克牌，影响血量上限与移动速度，你可以通过上方控制面板调整难度、切换音乐并随时重新开始游戏。
+            </p>
+          </section>
+
+          <!-- 右侧栏：多玩家界面 + 出牌记录 -->
+          <div class="space-y-3">
+            <!-- 多玩家界面 · 扑克牌战绩（右侧） -->
+            <section class="bg-slate-900/80 border border-amber-500/40 rounded-3xl px-3 py-3 shadow-inner shadow-amber-500/10">
+              <h3 class="text-[11px] font-semibold text-emerald-300 mb-1 flex items-center gap-2">
+                <span class="inline-flex h-4 w-4 items-center justify-center rounded bg-emerald-500/90 text-slate-900 text-[10px]">🃏</span>
+                多玩家界面 · 扑克牌战绩
+              </h3>
+              <p class="text-[11px] text-slate-400 mb-2">
+                多条贪吃蛇分别代表不同玩家，这里展示每名玩家的血量、速度以及已经抽到的扑克牌，看看谁才是最“欧气”的那一位。
+              </p>
+              <div class="mt-4 border-t border-slate-700 pt-3">
+                <h3 class="text-[11px] font-semibold text-emerald-300 mb-2 flex items-center gap-2">
+                  <span class="inline-flex h-4 w-4 items-center justify-center rounded bg-emerald-500/90 text-slate-900 text-[10px]">🃏</span>
+                  多玩家界面 · 扑克牌战绩
+                </h3>
+                <p class="text-[11px] text-slate-400 mb-2">
+                  多条贪吃蛇分别代表不同玩家，这里展示每名玩家当前的得分以及已经抽到的扑克牌，看看谁才是最“欧气”的那一位。
+                </p>
+                <div class="flex items-center justify-between text-[11px] text-slate-300 mb-2">
+                  <span id="totalPlayCountText">总出牌次数：0</span>
+                </div>
+                <div
+                  id="playerPanel"
+                  class="space-y-2 rounded-2xl bg-slate-950/60 border border-slate-700 p-2"
+                ></div>
+              </div>
+            </section>
+
+            <!-- 出牌记录区域已合并到顶部“全局出牌历史”面板 -->
+          </div>
+        </div>
+
+        <!-- 玩家操作区（下方） -->
+        <section class="w-full bg-slate-900/80 border border-amber-500/40 rounded-3xl px-4 py-3 shadow-inner shadow-amber-500/10">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-400 text-slate-900 text-sm">🎴</span>
+              <div>
+                <p class="font-semibold">玩家操作区</p>
+                <p class="text-[11px] text-slate-400">展示主玩家当前血量、速度、永久速度 buff 与手牌。</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] text-slate-300">
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400">血量：</span>
+                <span id="playerBoardHp" class="font-semibold text-emerald-300">50 / 50</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400">总速度：</span>
+                <span id="playerBoardSpeed" class="font-semibold text-sky-300">5.0</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-300 mb-2">
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1">
+                <span class="text-slate-400">牌库剩余：</span>
+                <span id="playerDeckCount" class="font-semibold text-slate-100">52</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[11px] text-slate-300">
+            <button
+              id="playCardBtn"
+              class="px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-900 font-semibold shadow shadow-amber-500/40 transition"
+            >
+              出牌（需满足牌型才能正常打出）
+            </button>
+            <p class="hidden sm:block text-slate-400">
+              从手牌中随机打出 1 张牌，将其变为地图上的特殊苹果，其他玩家吃到后可能抽牌或受到爆炸伤害。
+            </p>
+          </div>
+          <div
+            id="playerHand"
+            class="mt-2 pt-8 flex items-stretch gap-2 overflow-x-auto pb-1"
+          ></div>
+        </section>
+      </div>
+
+      <footer class="mt-6 text-center text-xs text-slate-400">
+        <p>由 <a href="https://with.woa.com/" style="color: #8A2BE2;" target="_blank">with</a> 通过自然语言生成</p>
+      </footer>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
